@@ -53,6 +53,17 @@ $(document).ready(() => {
     }
 
     /*
+    Iframe-safe visibility check (ignores zero-size layout when parent iframe is display:none)
+    */
+    const isDisplayed = (el) => {
+        if (!el || !el.isConnected || el.type === 'hidden') return false
+        for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) {
+            if (window.getComputedStyle(cur).display === 'none') return false
+        }
+        return true
+    }
+
+    /*
     Show the out of space pop-up message (survey-safe)
     */
     const outOfSpaceWarning = () => {
@@ -253,7 +264,7 @@ $(document).ready(() => {
             let $target = $cal.find(`.markAllButton:contains(${btn.text})`)
             let $ddTarget = $dropDown.find(`.dropdown-item:contains(${btn.text})`)
 
-            if (!$cal.find(`[data-variable=${btn.variable}]:visible`).length) {
+            if (!$cal.find(`[data-variable=${btn.variable}]`).get().some(isDisplayed)) {
                 $target.hide()
                 $ddTarget.hide()
             } else {
@@ -337,7 +348,7 @@ $(document).ready(() => {
         if ($el.length) {
             $el.click()
             event.preventDefault()
-            $(".clndr:visible").find('input:visible, textarea:visible').first().focus()
+            $(".clndr").filter((_, el) => isDisplayed(el)).find('input, textarea').filter((_, el) => isDisplayed(el)).first().focus()
         }
     }
 
@@ -592,7 +603,7 @@ $(document).ready(() => {
         document.onkeydown = arrowNavigation
 
         $.each(module.config || {}, async (calName, calSettings) => {
-            if ($(`[name=${calName}]:visible`).length === 0) return
+            if (!$(`[name=${calName}]`).get().some(isDisplayed)) return
             $(`#${calName}-tr td`).hide()
             $(`#${calName}-tr`).append(TEMPLATES.td.replace('CALNAME', `${calName}Calendar`))
 
