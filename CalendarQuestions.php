@@ -59,6 +59,7 @@ class CalendarQuestions extends AbstractExternalModule
             $calendars[$field] = [
                 'json' => "{}",
                 'noFuture' => !empty($settings['nofuture'][$index]),
+                'noToday' => !empty($settings['notoday'][$index]),
                 'stats' => !empty($settings['stats'][$index]),
                 'compress' => !empty($settings['compress'][$index]),
                 'alwaysShowData' => !empty($settings['always-show-data'][$index]),

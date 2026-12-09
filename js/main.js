@@ -64,6 +64,18 @@ $(document).ready(() => {
     }
 
     /*
+    Check if a date is blocked from data entry by noFuture / noToday settings
+    */
+    const isDateBlocked = (calendar, date) => {
+        const d = dayjs(date)
+        const today = dayjs()
+        const cfg = module.config[calendar]
+        if (cfg.noFuture && d.isAfter(today, 'day')) return true
+        if (cfg.noToday && d.isSame(today, 'day')) return true
+        return false
+    }
+
+    /*
     Show the out of space pop-up message (survey-safe)
     */
     const outOfSpaceWarning = () => {
@@ -115,7 +127,7 @@ $(document).ready(() => {
         const $cal = $(`#${calendar}Calendar`)
         $cal.find(`.event-item`).hide()
 
-        if (!module.config[calendar].noFuture || !date.isAfter(dayjs(), 'day')) {
+        if (!isDateBlocked(calendar, date)) {
             $cal.find(`.event-item[data-date=${date.format('YYYY-MM-DD')}]`).show()
             let hideExcludes = excludes[calendar][ymd] || []
             hideExcludes.forEach(variable => {
@@ -190,7 +202,7 @@ $(document).ready(() => {
         const newClass = data['_complete'] ? 'day-complete' : (data['_partial'] ? 'day-partial' : 'day-incomplete')
         const $cal = $(`#${calendar}Calendar`)
         $cal.find(`.calendar-day-${ymd}`).removeClass('day-complete day-incomplete day-partial')
-        if (module.config[calendar].noFuture && dayjs(ymd).isAfter(dayjs(), 'day')) return
+        if (isDateBlocked(calendar, ymd)) return
         $cal.find(`.calendar-day-${ymd}`).addClass(newClass)
     }
 
@@ -207,7 +219,7 @@ $(document).ready(() => {
             if (date.split('-')[1] !== month || date.split('-')[0] !== year || data['_complete'] === 1) return
             if (excludes[calendar][date] && excludes[calendar][date].includes(variable)) return
             if (filters[calendar][date] && filters[calendar][date].includes(variable)) return
-            if (module.config[calendar].noFuture && dayjs(date).isAfter(dayjs(), 'day')) return
+            if (isDateBlocked(calendar, date)) return
 
             json[calendar][date][variable] = value
             updateDayComplete(calendar, true, date)

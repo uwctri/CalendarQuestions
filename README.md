@@ -22,7 +22,7 @@ You can install the module from the REDCap EM repo or drop it directly into your
 
 ## Configuration
 
-* **Calendar Settings** - Select a target notes field, an optional event to scope the calendar to, and options for compression, blocking future dates, statistics, and always showing existing data.
+* **Calendar Settings** - Select a target notes field, an optional event to scope the calendar to, and options for compression, blocking future dates or today, statistics, and always showing existing data.
 * **Questions** - Define question text, type (text, integer, numeric/float, yes/no, checkbox), a variable name, and optional branching or replacement rules.
 * **Ranges** - Define start and end date fields with optional offsets and question exclusion lists.
 * **Mark All Buttons** - Define quick-action buttons with preset values for the current month.
